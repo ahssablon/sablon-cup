@@ -361,19 +361,31 @@
                         <h3 class="text-sm font-bold text-slate-900">Total Stok Terpakai (<span id="used-stock-period-label">Bulan Ini</span>)</h3>
                         <p id="used-stock-breakdown" class="text-xs text-slate-500 mt-0.5">Menghitung pesanan valid selain Jasa Sablon Saja.</p>
                     </div>
-                    <div class="flex items-center gap-3">
-                        <select id="used-stock-period" onchange="renderUsedStockSummary()" class="text-xs border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 outline-none focus:ring-2 focus:ring-shopee-500">
-                            <option value="month" selected>Bulan Ini</option>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <select id="used-stock-period" onchange="handlePeriodFilterChange('used-stock')" class="text-xs border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 outline-none focus:ring-2 focus:ring-shopee-500">
                             <option value="today">Hari Ini</option>
-                            <option value="year">Tahun Ini</option>
+                            <option value="1m" selected>1 Bulan Terakhir</option>
+                            <option value="3m">3 Bulan Terakhir</option>
+                            <option value="6m">6 Bulan Terakhir</option>
+                            <option value="1y">1 Tahun Terakhir</option>
+                            <option value="custom">Kustom Tanggal</option>
                             <option value="all">Semua Waktu</option>
                         </select>
+
+                        <div id="used-stock-custom-dates" class="hidden flex-wrap items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+                            <input type="date" id="used-stock-date-from" onchange="renderUsedStockSummary()" class="bg-transparent outline-none text-slate-700">
+                            <span class="text-slate-400">s/d</span>
+                            <input type="date" id="used-stock-date-to" onchange="renderUsedStockSummary()" class="bg-transparent outline-none text-slate-700">
+                        </div>
+
                         <div class="text-right bg-indigo-50 px-3.5 py-2 rounded-xl border border-indigo-200">
                             <span class="text-[11px] text-indigo-700 block">Terpakai</span>
                             <span id="used-stock-total-qty" class="text-lg font-extrabold text-indigo-900">0 pcs</span>
                         </div>
                     </div>
                 </div>
+                
+                
 
                 <!-- Sales Table -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -2284,55 +2296,60 @@
                 if (!periodEl || !totalEl || !breakdownEl || !labelEl) return;
 
                 const period = periodEl.value;
+                const customFrom = document.getElementById('used-stock-date-from')?.value || '';
+                const customTo = document.getElementById('used-stock-date-to')?.value || '';
+
                 const periodNames = {
                     today: 'Hari Ini',
-                    month: 'Bulan Ini',
-                    year: 'Tahun Ini',
+                    '1m': '1 Bulan Terakhir',
+                    '3m': '3 Bulan Terakhir',
+                    '6m': '6 Bulan Terakhir',
+                    '1y': '1 Tahun Terakhir',
+                    custom: customFrom || customTo ? `${customFrom || '...'} s/d ${customTo || '...'}` : 'Kustom Tanggal',
                     all: 'Semua Waktu'
                 };
-                labelEl.textContent = periodNames[period] || 'Bulan Ini';
+                labelEl.textContent = periodNames[period] || '1 Bulan Terakhir';
 
-            // Ambil hanya pesanan yang tidak dibatalkan, bukan jasa sablon saja, dan sesuai periode
-            const usedOrders = appState.orders.filter(o =>
-                o.status !== 'Dibatalkan' &&
-                !o.isServiceOnly &&
-                isDateInPeriod(o.date, period)
-            );
+                const usedOrders = appState.orders.filter(o =>
+                    o.status !== 'Dibatalkan' &&
+                    !o.isServiceOnly &&
+                    isDateInCustomRange(o.date, period, customFrom, customTo)
+                );
 
-            let totalCupUsed = 0;
-            let totalLidUsed = 0;
-            const perItemMap = {};
+                let totalCupUsed = 0;
+                let totalLidUsed = 0;
+                const perItemMap = {};
 
-            usedOrders.forEach(o => {
-                const qty = parseInt(o.qty) || 0;
-                if (qty <= 0) return;
+                usedOrders.forEach(o => {
+                    const qty = parseInt(o.qty) || 0;
+                    if (qty <= 0) return;
 
-                if (o.stockId) {
-                    totalCupUsed += qty;
-                    const st = appState.stocks.find(s => s.id === o.stockId);
-                    const itemName = st ? st.name : (o.patternName || 'Item Stok');
-                    perItemMap[itemName] = (perItemMap[itemName] || 0) + qty;
-                }
+                    if (o.stockId) {
+                        totalCupUsed += qty;
+                        const st = appState.stocks.find(s => s.id === o.stockId);
+                        const itemName = st ? st.name : (o.patternName || 'Item Stok');
+                        perItemMap[itemName] = (perItemMap[itemName] || 0) + qty;
+                    }
 
-                if (o.lidId) {
-                    totalLidUsed += qty;
-                    const lid = appState.stocks.find(s => s.id === o.lidId);
-                    const lidName = lid ? lid.name : 'Lid / Tutup';
-                    perItemMap[lidName] = (perItemMap[lidName] || 0) + qty;
-                }
-            });
+                    if (o.lidId) {
+                        totalLidUsed += qty;
+                        const lid = appState.stocks.find(s => s.id === o.lidId);
+                        const lidName = lid ? lid.name : 'Lid / Tutup';
+                        perItemMap[lidName] = (perItemMap[lidName] || 0) + qty;
+                    }
+                });
 
-            totalEl.textContent = `${formatNumber(totalCupUsed)} pcs`;
+                totalEl.textContent = `${formatNumber(totalCupUsed)} pcs`;
 
-            const details = Object.entries(perItemMap)
-                .map(([name, q]) => `${escapeHtml(name)}: <strong>${formatNumber(q)}</strong>`);
+                const details = Object.entries(perItemMap)
+                    .map(([name, q]) => `${escapeHtml(name)}: <strong>${formatNumber(q)}</strong>`);
 
-            if (details.length === 0) {
-                breakdownEl.textContent = 'Belum ada stok gudang yang terpakai pada periode ini.';
-            } else {
-                breakdownEl.innerHTML =
-                    `Rincian: ${details.join(' • ')}` +
-                    (totalLidUsed > 0 ? ` (termasuk ${formatNumber(totalLidUsed)} pcs tutup/lid)` : '');
+                if (details.length === 0) {
+                    breakdownEl.textContent = 'Belum ada stok gudang yang terpakai pada periode ini.';
+                } else {
+                    breakdownEl.innerHTML =
+                        `Rincian: ${details.join(' • ')}` +
+                        (totalLidUsed > 0 ? ` (termasuk ${formatNumber(totalLidUsed)} pcs tutup/lid)` : '');
                 }
             };
         
@@ -2599,10 +2616,12 @@
             }
 
             if (scope === 'dashboard') {
-                renderDashboard();
-            } else if (scope === 'finance') {
-                renderFinanceView();
-            }
+                    renderDashboard();
+                } else if (scope === 'finance') {
+                    renderFinanceView();
+                } else if (scope === 'used-stock') {
+                    renderUsedStockSummary();
+                }
         };
 
         function isDateInCustomRange(dateStr, period, customFrom = '', customTo = '') {
