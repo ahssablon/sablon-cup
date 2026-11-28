@@ -199,15 +199,26 @@
                         <p class="text-xs text-slate-500">Omzet, pengeluaran operasional, HPP Average & antrean sablon tersinkron lintas perangkat.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <select id="dashboard-period" onchange="renderDashboard()" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 focus:ring-2 focus:ring-shopee-500 outline-none">
-                            <option value="all">Semua Waktu</option>
-                            <option value="month" selected>Bulan Ini</option>
+                        <select id="dashboard-period" onchange="handlePeriodFilterChange('dashboard')" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 focus:ring-2 focus:ring-shopee-500 outline-none">
                             <option value="today">Hari Ini</option>
+                            <option value="1m" selected>1 Bulan Terakhir</option>
+                            <option value="3m">3 Bulan Terakhir</option>
+                            <option value="6m">6 Bulan Terakhir</option>
+                            <option value="1y">1 Tahun Terakhir</option>
+                            <option value="custom">Kustom Tanggal</option>
+                            <option value="all">Semua Waktu</option>
                         </select>
-                        <button type="button" onclick="switchTab('sales'); openNewOrderModal();" class="inline-flex items-center gap-2 px-4 py-2 bg-shopee-500 hover:bg-shopee-600 text-white text-sm font-semibold rounded-xl shadow-sm transition">
-                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                            Catat Penjualan Baru
-                        </button>
+
+                    <div id="dashboard-custom-dates" class="hidden flex-wrap items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+                        <input type="date" id="dashboard-date-from" onchange="renderDashboard()" class="bg-transparent outline-none text-slate-700">
+                        <span class="text-slate-400">s/d</span>
+                        <input type="date" id="dashboard-date-to" onchange="renderDashboard()" class="bg-transparent outline-none text-slate-700">
+                    </div>
+
+                    <button type="button" onclick="switchTab('sales'); openNewOrderModal();" class="inline-flex items-center gap-2 px-4 py-2 bg-shopee-500 hover:bg-shopee-600 text-white text-sm font-semibold rounded-xl shadow-sm transition">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                          Catat Penjualan Baru
+                    </button>
                     </div>
                 </div>
 
@@ -342,6 +353,27 @@
                         <option value="Dibatalkan">Dibatalkan</option>
                     </select>
                 </div>
+                
+                <!-- Rekap Stok Terpakai Otomatis per Periode -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Rekap Otomatis Gudang</span>
+                        <h3 class="text-sm font-bold text-slate-900">Total Stok Terpakai (<span id="used-stock-period-label">Bulan Ini</span>)</h3>
+                        <p id="used-stock-breakdown" class="text-xs text-slate-500 mt-0.5">Menghitung pesanan valid selain Jasa Sablon Saja.</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <select id="used-stock-period" onchange="renderUsedStockSummary()" class="text-xs border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 outline-none focus:ring-2 focus:ring-shopee-500">
+                            <option value="month" selected>Bulan Ini</option>
+                            <option value="today">Hari Ini</option>
+                            <option value="year">Tahun Ini</option>
+                            <option value="all">Semua Waktu</option>
+                        </select>
+                        <div class="text-right bg-indigo-50 px-3.5 py-2 rounded-xl border border-indigo-200">
+                            <span class="text-[11px] text-indigo-700 block">Terpakai</span>
+                            <span id="used-stock-total-qty" class="text-lg font-extrabold text-indigo-900">0 pcs</span>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- Sales Table -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -375,12 +407,22 @@
                         <p class="text-xs text-slate-500">Catat pembelian alat/bahan, bahan baku, pemeliharaan, transportasi, upah, hingga hitung Laba Rugi otomatis.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <select id="finance-period" onchange="renderFinanceView()" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 focus:ring-2 focus:ring-shopee-500 outline-none">
-                            <option value="month" selected>Bulan Ini</option>
-                            <option value="year">Tahun Ini</option>
+                        <select id="finance-period" onchange="handlePeriodFilterChange('finance')" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 focus:ring-2 focus:ring-shopee-500 outline-none">
                             <option value="today">Hari Ini</option>
+                            <option value="1m" selected>1 Bulan Terakhir</option>
+                            <option value="3m">3 Bulan Terakhir</option>
+                            <option value="6m">6 Bulan Terakhir</option>
+                            <option value="1y">1 Tahun Terakhir</option>
+                            <option value="custom">Kustom Tanggal</option>
                             <option value="all">Semua Waktu</option>
                         </select>
+
+                        <div id="finance-custom-dates" class="hidden flex-wrap items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+                            <input type="date" id="finance-date-from" onchange="renderFinanceView()" class="bg-transparent outline-none text-slate-700">
+                            <span class="text-slate-400">s/d</span>
+                            <input type="date" id="finance-date-to" onchange="renderFinanceView()" class="bg-transparent outline-none text-slate-700">
+                        </div>
+
                         <button type="button" onclick="exportFinanceCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-sm font-semibold rounded-xl transition">
                             <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
                             Export Keuangan (CSV)
@@ -2225,7 +2267,75 @@
             }).join('');
             safeRefreshIcons();
         };
+            function isDateInPeriod(dateStr, period) {
+                if (!dateStr) return period === 'all';
+                const todayStr = new Date().toISOString().split('T')[0];
+                if (period === 'today') return dateStr === todayStr;
+                if (period === 'month') return dateStr.startsWith(todayStr.slice(0, 7));
+                if (period === 'year') return dateStr.startsWith(todayStr.slice(0, 4));
+                return true;
+            }
 
+            window.renderUsedStockSummary = function() {
+                const periodEl = document.getElementById('used-stock-period');
+                const totalEl = document.getElementById('used-stock-total-qty');
+                const breakdownEl = document.getElementById('used-stock-breakdown');
+                const labelEl = document.getElementById('used-stock-period-label');
+                if (!periodEl || !totalEl || !breakdownEl || !labelEl) return;
+
+                const period = periodEl.value;
+                const periodNames = {
+                    today: 'Hari Ini',
+                    month: 'Bulan Ini',
+                    year: 'Tahun Ini',
+                    all: 'Semua Waktu'
+                };
+                labelEl.textContent = periodNames[period] || 'Bulan Ini';
+
+            // Ambil hanya pesanan yang tidak dibatalkan, bukan jasa sablon saja, dan sesuai periode
+            const usedOrders = appState.orders.filter(o =>
+                o.status !== 'Dibatalkan' &&
+                !o.isServiceOnly &&
+                isDateInPeriod(o.date, period)
+            );
+
+            let totalCupUsed = 0;
+            let totalLidUsed = 0;
+            const perItemMap = {};
+
+            usedOrders.forEach(o => {
+                const qty = parseInt(o.qty) || 0;
+                if (qty <= 0) return;
+
+                if (o.stockId) {
+                    totalCupUsed += qty;
+                    const st = appState.stocks.find(s => s.id === o.stockId);
+                    const itemName = st ? st.name : (o.patternName || 'Item Stok');
+                    perItemMap[itemName] = (perItemMap[itemName] || 0) + qty;
+                }
+
+                if (o.lidId) {
+                    totalLidUsed += qty;
+                    const lid = appState.stocks.find(s => s.id === o.lidId);
+                    const lidName = lid ? lid.name : 'Lid / Tutup';
+                    perItemMap[lidName] = (perItemMap[lidName] || 0) + qty;
+                }
+            });
+
+            totalEl.textContent = `${formatNumber(totalCupUsed)} pcs`;
+
+            const details = Object.entries(perItemMap)
+                .map(([name, q]) => `${escapeHtml(name)}: <strong>${formatNumber(q)}</strong>`);
+
+            if (details.length === 0) {
+                breakdownEl.textContent = 'Belum ada stok gudang yang terpakai pada periode ini.';
+            } else {
+                breakdownEl.innerHTML =
+                    `Rincian: ${details.join(' • ')}` +
+                    (totalLidUsed > 0 ? ` (termasuk ${formatNumber(totalLidUsed)} pcs tutup/lid)` : '');
+                }
+            };
+        
         window.exportSalesCSV = function() {
             if (appState.orders.length === 0) {
                 showToast('Belum ada data penjualan untuk diexport.', 'warning');
@@ -2465,14 +2575,76 @@
         // =========================================================================
         // 10. KEUANGAN, PENGELUARAN & LAPORAN LABA RUGI
         // =========================================================================
-        function filterByFinancePeriod(dateStr, period) {
-            if (!dateStr) return period === 'all';
+        window.handlePeriodFilterChange = function(scope) {
+            const selectEl = document.getElementById(`${scope}-period`);
+            const customBox = document.getElementById(`${scope}-custom-dates`);
+            const fromEl = document.getElementById(`${scope}-date-from`);
+            const toEl = document.getElementById(`${scope}-date-to`);
+
+            if (!selectEl || !customBox) return;
+
+            if (selectEl.value === 'custom') {
+                customBox.classList.remove('hidden');
+                customBox.classList.add('flex');
+
+                const today = new Date();
+                const todayStr = today.toISOString().split('T')[0];
+                const firstOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
+
+                if (fromEl && !fromEl.value) fromEl.value = firstOfMonth;
+                if (toEl && !toEl.value) toEl.value = todayStr;
+            } else {
+                customBox.classList.add('hidden');
+                customBox.classList.remove('flex');
+            }
+
+            if (scope === 'dashboard') {
+                renderDashboard();
+            } else if (scope === 'finance') {
+                renderFinanceView();
+            }
+        };
+
+        function isDateInCustomRange(dateStr, period, customFrom = '', customTo = '') {
+            if (period === 'all') return true;
+            if (!dateStr) return false;
+
             const now = new Date();
             const todayStr = now.toISOString().split('T')[0];
-            if (period === 'today') return dateStr === todayStr;
-            if (period === 'month') return dateStr.startsWith(todayStr.slice(0, 7));
-            if (period === 'year') return dateStr.startsWith(todayStr.slice(0, 4));
+
+            if (period === 'today') {
+        return dateStr === todayStr;
+            }
+
+            if (period === 'custom') {
+                if (customFrom && dateStr < customFrom) return false;
+                if (customTo && dateStr > customTo) return false;
+                return true;
+            }
+
+            const monthsMap = { '1m': 1, '3m': 3, '6m': 6, '1y': 12 };
+            const monthsBack = monthsMap[period];
+            if (monthsBack) {
+                const startDate = new Date(now.getFullYear(), now.getMonth() - monthsBack, now.getDate());
+                const startStr = startDate.toISOString().split('T')[0];
+                return dateStr >= startStr && dateStr <= todayStr;
+            }
+
+            if (period === 'month') {
+                return dateStr.startsWith(todayStr.slice(0, 7));
+            }
+            if (period === 'year') {
+                return dateStr.startsWith(todayStr.slice(0, 4));
+            }
+
             return true;
+        }
+        
+       
+        function filterByFinancePeriod(dateStr, period) {
+            const customFrom = document.getElementById('finance-date-from')?.value || '';
+            const customTo = document.getElementById('finance-date-to')?.value || '';
+            return isDateInCustomRange(dateStr, period, customFrom, customTo);
         }
 
         window.editExpenseItem = function(id) {
@@ -2737,6 +2909,7 @@
         function refreshAllViews() {
             renderDashboard();
             renderSalesTable();
+            renderUsedStockSummary();
             renderFinanceView();
             populatePatternDropdowns();
             renderPatternsList();
