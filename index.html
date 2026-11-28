@@ -752,6 +752,16 @@
                     <select id="ord-direct-stock-id" onchange="onDirectStockChange()" class="w-full px-3 py-2 text-sm border border-amber-300 rounded-xl bg-white outline-none focus:ring-2 focus:ring-shopee-500"></select>
                     <p id="ord-direct-stock-info" class="text-xs text-amber-800">Pilih item stok untuk memotong stok otomatis.</p>
                 </div>
+                <!-- Opsi Jasa Sablon Saja (Bahan dari Pelanggan / Tanpa Potong Stok) -->
+                <div class="p-3 rounded-xl bg-slate-100 border border-slate-200">
+                    <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                    <input type="checkbox" id="ord-service-only" onchange="onServiceOnlyToggle()" class="mt-0.5 rounded border-slate-300 text-shopee-500 focus:ring-shopee-500">
+                    <div>
+                        <span class="block text-xs font-bold text-slate-800">Jasa Sablon Saja (Bahan dari Pelanggan)</span>
+                        <span class="block text-[11px] text-slate-500">Omzet tetap tercatat, tetapi <strong>tidak mengurangi stok gudang</strong>.</span>
+                    </div>
+                    </label>
+                </div>
 
                 <!-- Banner Info Saat Edit Pesanan -->
                 <div id="ord-edit-item-banner" class="hidden p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900">
@@ -1618,6 +1628,24 @@
                 : `<option value="">-- Belum ada Stok Gudang --</option>`;
         }
 
+        window.onServiceOnlyToggle = function() {
+            const isServiceOnly = document.getElementById('ord-service-only').checked;
+            const patWrapper = document.getElementById('ord-pattern-wrapper');
+            const directWrapper = document.getElementById('ord-direct-stock-wrapper');
+            const editId = document.getElementById('ord-edit-id').value;
+
+            if (editId) return;
+
+            if (isServiceOnly) {
+                patWrapper.classList.add('hidden');
+                directWrapper.classList.add('hidden');
+                document.getElementById('ord-stock-availability').textContent = 'Jasa sablon saja: stok tidak dipotong.';
+                recalcOrderTotal();
+            } else {
+                handleOrderDateOrChannelChange();
+            }
+        };
+
         window.openNewOrderModal = function() {
             document.getElementById('order-form').reset();
             document.getElementById('ord-edit-id').value = '';
@@ -1626,6 +1654,7 @@
             document.getElementById('ord-edit-item-banner').classList.add('hidden');
             document.getElementById('ord-date').value = new Date().toISOString().split('T')[0];
             document.getElementById('ord-channel').value = 'Shopee';
+            document.getElementById('ord-service-only').checked = false;
 
             fillOrderSelects();
             handleOrderDateOrChannelChange();
@@ -1643,6 +1672,8 @@
 
             fillOrderSelects();
 
+            const isServiceOnly = Boolean(order.isServiceOnly || (!order.stockId && !order.lidId));
+
             document.getElementById('ord-date').value = order.date || new Date().toISOString().split('T')[0];
             document.getElementById('ord-channel').value = order.channel || 'Offline';
             document.getElementById('ord-customer').value = order.customer || '';
@@ -1651,6 +1682,7 @@
             document.getElementById('ord-fee-pct').value = order.feePct || 0;
             document.getElementById('ord-status').value = order.status || 'Proses Sablon';
             document.getElementById('ord-notes').value = order.notes || '';
+            document.getElementById('ord-service-only').checked = isServiceOnly;
 
             const isNonMarketplace = isOfflineOrWhatsApp(order.channel);
             const codeInput = document.getElementById('ord-code');
@@ -1691,11 +1723,32 @@
             const year = dateVal.slice(0, 4) || new Date().getFullYear();
 
             const isNonMarketplace = isOfflineOrWhatsApp(channel);
+            const isServiceOnly = document.getElementById('ord-service-only').checked;
             const codeInput = document.getElementById('ord-code');
             const codeLabel = document.getElementById('ord-code-label');
             const autoHint = document.getElementById('ord-auto-inv-hint');
             const patWrapper = document.getElementById('ord-pattern-wrapper');
             const directWrapper = document.getElementById('ord-direct-stock-wrapper');
+
+            if (isServiceOnly) {
+                patWrapper.classList.add('hidden');
+                directWrapper.classList.add('hidden');
+                if (isNonMarketplace) {
+                    codeLabel.textContent = 'No. Pesanan & Invoice Otomatis';
+                    codeInput.readOnly = true;
+                    codeInput.classList.add('bg-slate-100', 'text-slate-700', 'font-semibold');
+                    codeInput.value = getNextInvoicePreview(year);
+                    autoHint.classList.remove('hidden');
+                    document.getElementById('ord-fee-pct').value = 0;
+                } else {
+                    codeLabel.textContent = 'No. Pesanan Marketplace';
+                    codeInput.readOnly = false;
+                    codeInput.classList.remove('bg-slate-100', 'text-slate-700', 'font-semibold');
+                    autoHint.classList.add('hidden');
+                }
+                recalcOrderTotal();
+                return;
+            }
 
             if (isNonMarketplace) {
                 patWrapper.classList.add('hidden');
@@ -1806,6 +1859,7 @@
             const qty = parseInt(document.getElementById('ord-qty').value) || 0;
             const dateVal = document.getElementById('ord-date').value || new Date().toISOString().split('T')[0];
             const year = dateVal.slice(0, 4) || new Date().getFullYear();
+            const isServiceOnly = document.getElementById('ord-service-only').checked;
 
             if (qty <= 0) return;
 
@@ -1815,7 +1869,12 @@
             let lidId = '';
             let hppPerPcs = 0;
 
-            if (isNonMarketplace) {
+            if (isServiceOnly) {
+                patternName = `Jasa Sablon Saja (${channel})`;
+                stockId = '';
+                lidId = '';
+                hppPerPcs = 0;
+            } else if (isNonMarketplace) {
                 stockId = document.getElementById('ord-direct-stock-id').value;
                 const stock = appState.stocks.find(s => s.id === stockId);
                 if (!stock) {
@@ -1897,6 +1956,7 @@
                     invoiceNumber: isNonMarketplace ? finalCode : '',
                     customer: document.getElementById('ord-customer').value.trim(),
                     channel: channel,
+                    isServiceOnly: isServiceOnly,
                     patternId: patternId,
                     patternName: patternName,
                     stockId: stockId,
@@ -1912,7 +1972,11 @@
 
                 await batch.commit();
                 closeModal('modal-order');
-                showToast(`Pesanan ${finalCode} tersimpan & stok terpotong ${formatNumber(qty)} pcs!`);
+                showToast(
+                    isServiceOnly
+                        ? `Pesanan jasa sablon ${finalCode} tersimpan tanpa mengurangi stok gudang!`
+                        : `Pesanan ${finalCode} tersimpan & stok terpotong ${formatNumber(qty)} pcs!`
+                );
             } catch (err) {
                 console.error(err);
                 showToast("Gagal menyimpan pesanan: " + err.message, "error");
@@ -2197,7 +2261,6 @@
             document.body.removeChild(link);
             showToast('Laporan CSV/Excel berhasil diunduh!');
         };
-
         // =========================================================================
         // 9. INVENTORY MANAGEMENT & HPP AVERAGE (WEIGHTED AVERAGE)
         // =========================================================================
