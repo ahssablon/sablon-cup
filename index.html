@@ -2161,7 +2161,7 @@
                 await batch.commit();
                 showToast('Pesanan dihapus & stok gudang dikembalikan.', 'warning');
             } catch (err) {
-                showToast('Gagal menghapus pesanan: " + err.message, 'error');
+                showToast('Gagal menghapus pesanan: ' + err.message, 'error');
             }
         };
 
