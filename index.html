@@ -2623,39 +2623,43 @@
                 }
         };
 
-        function isDateInCustomRange(dateStr, period, customFrom = '', customTo = '') {
+                function isDateInCustomRange(dateStr, period, customFrom = '', customTo = '') {
             if (period === 'all') return true;
             if (!dateStr) return false;
 
+            const cleanDate = String(dateStr).slice(0, 10);
             const now = new Date();
             const todayStr = now.toISOString().split('T')[0];
 
             if (period === 'today') {
-        return dateStr === todayStr;
+                return cleanDate === todayStr;
+            }
+
+            if (period === 'prev_month') {
+                const prevMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                const ym = `${prevMonthDate.getFullYear()}-${String(prevMonthDate.getMonth() + 1).padStart(2, '0')}`;
+                return cleanDate.startsWith(ym);
             }
 
             if (period === 'custom') {
-                if (customFrom && dateStr < customFrom) return false;
-                if (customTo && dateStr > customTo) return false;
+                if (customFrom && cleanDate < customFrom) return false;
+                if (customTo && cleanDate > customTo) return false;
                 return true;
             }
 
             const monthsMap = { '1m': 1, '3m': 3, '6m': 6, '1y': 12 };
             const monthsBack = monthsMap[period];
             if (monthsBack) {
-                const startDate = new Date(now.getFullYear(), now.getMonth() - monthsBack, now.getDate());
+                const targetYear = now.getFullYear();
+                const targetMonth = now.getMonth() - monthsBack;
+                const maxDayInTargetMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+                const safeDay = Math.min(now.getDate(), maxDayInTargetMonth);
+                const startDate = new Date(targetYear, targetMonth, safeDay);
                 const startStr = startDate.toISOString().split('T')[0];
-                return dateStr >= startStr && dateStr <= todayStr;
+                return cleanDate >= startStr && cleanDate <= todayStr;
             }
 
-            if (period === 'month') {
-                return dateStr.startsWith(todayStr.slice(0, 7));
-            }
-            if (period === 'year') {
-                return dateStr.startsWith(todayStr.slice(0, 4));
-            }
-
-            return true;
+            return false;
         }
         
        
