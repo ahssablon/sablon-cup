@@ -208,6 +208,7 @@
                             <option value="custom">Kustom Tanggal</option>
                             <option value="all">Semua Waktu</option>
                         </select>
+                        
 
                     <div id="dashboard-custom-dates" class="hidden flex-wrap items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                         <input type="date" id="dashboard-date-from" onchange="renderDashboard()" class="bg-transparent outline-none text-slate-700">
@@ -1327,22 +1328,20 @@
         // 6. DASHBOARD LOGIC
         // =========================================================================
         window.renderDashboard = function() {
-            const period = document.getElementById('dashboard-period').value;
+            const period = document.getElementById('dashboard-period')?.value || 'all';
+            const customFrom = document.getElementById('dashboard-date-from')?.value || '';
+            const customTo = document.getElementById('dashboard-date-to')?.value || '';
             const now = new Date();
             const todayStr = now.toISOString().split('T')[0];
             const currentMonthPrefix = todayStr.slice(0, 7);
 
             const validOrders = appState.orders.filter(o => {
                 if (o.status === 'Dibatalkan') return false;
-                if (period === 'today') return o.date === todayStr;
-                if (period === 'month') return (o.date || '').startsWith(currentMonthPrefix);
-                return true;
+                return isDateInCustomRange(o.date, period, customFrom, customTo);
             });
 
             const filteredExpenses = appState.expenses.filter(e => {
-                if (period === 'today') return e.date === todayStr;
-                if (period === 'month') return (e.date || '').startsWith(currentMonthPrefix);
-                return true;
+                return isDateInCustomRange(e.date, period, customFrom, customTo);
             });
 
             let grossRevenue = 0;
@@ -2943,6 +2942,40 @@
             safeRefreshIcons();
             initFirebaseApp();
         });
+                function isDateInCustomRange(dateStr, period, customFrom = '', customTo = '') {
+            if (period === 'all') return true;
+            if (!dateStr) return false;
+
+            const cleanDate = String(dateStr).slice(0, 10);
+            const now = new Date();
+            const todayStr = now.toISOString().split('T')[0];
+
+            if (period === 'today') {
+                return cleanDate === todayStr;
+            }
+
+            if (period === 'prev_month') {
+                const prevMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                const ym = `${prevMonthDate.getFullYear()}-${String(prevMonthDate.getMonth() + 1).padStart(2, '0')}`;
+                return cleanDate.startsWith(ym);
+            }
+        
+            if (period === 'custom') {
+                if (customFrom && cleanDate < customFrom) return false;
+                if (customTo && cleanDate > customTo) return false;
+                return true;
+            }
+
+            const monthsMap = { '1m': 1, '3m': 3, '6m': 6, '1y': 12 };
+            const monthsBack = monthsMap[period];
+            if (monthsBack) {
+                const startDate = new Date(now.getFullYear(), now.getMonth() - monthsBack, 1);
+                const startStr = startDate.toISOString().split('T')[0];
+                return cleanDate >= startStr && cleanDate <= todayStr;
+            }
+
+            return false;
+        }
     </script>
 </body>
 </html>
