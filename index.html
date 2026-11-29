@@ -208,18 +208,17 @@
                             <option value="custom">Kustom Tanggal</option>
                             <option value="all">Semua Waktu</option>
                         </select>
-                        
 
-                    <div id="dashboard-custom-dates" class="hidden flex-wrap items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
-                        <input type="date" id="dashboard-date-from" onchange="renderDashboard()" class="bg-transparent outline-none text-slate-700">
-                        <span class="text-slate-400">s/d</span>
-                        <input type="date" id="dashboard-date-to" onchange="renderDashboard()" class="bg-transparent outline-none text-slate-700">
-                    </div>
+                        <div id="dashboard-custom-dates" class="hidden flex-wrap items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+                            <input type="date" id="dashboard-date-from" onchange="renderDashboard()" class="bg-transparent outline-none text-slate-700">
+                            <span class="text-slate-400">s/d</span>
+                            <input type="date" id="dashboard-date-to" onchange="renderDashboard()" class="bg-transparent outline-none text-slate-700">
+                        </div>
 
-                    <button type="button" onclick="switchTab('sales'); openNewOrderModal();" class="inline-flex items-center gap-2 px-4 py-2 bg-shopee-500 hover:bg-shopee-600 text-white text-sm font-semibold rounded-xl shadow-sm transition">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                          Catat Penjualan Baru
-                    </button>
+                        <button type="button" onclick="switchTab('sales'); openNewOrderModal();" class="inline-flex items-center gap-2 px-4 py-2 bg-shopee-500 hover:bg-shopee-600 text-white text-sm font-semibold rounded-xl shadow-sm transition">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            Catat Penjualan Baru
+                        </button>
                     </div>
                 </div>
 
@@ -309,7 +308,6 @@
                 </div>
             </section>
 
-
             <!-- ========================================== -->
             <!-- 2. TAB PENJUALAN & PRODUKSI (SALES TRACKER)-->
             <!-- ========================================== -->
@@ -354,12 +352,12 @@
                         <option value="Dibatalkan">Dibatalkan</option>
                     </select>
                 </div>
-                
+
                 <!-- Rekap Stok Terpakai Otomatis per Periode -->
                 <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Rekap Otomatis Gudang</span>
-                        <h3 class="text-sm font-bold text-slate-900">Total Stok Terpakai (<span id="used-stock-period-label">Bulan Ini</span>)</h3>
+                        <h3 class="text-sm font-bold text-slate-900">Total Stok Terpakai (<span id="used-stock-period-label">1 Bulan Terakhir</span>)</h3>
                         <p id="used-stock-breakdown" class="text-xs text-slate-500 mt-0.5">Menghitung pesanan valid selain Jasa Sablon Saja.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-3">
@@ -385,8 +383,6 @@
                         </div>
                     </div>
                 </div>
-                
-                
 
                 <!-- Sales Table -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -408,7 +404,6 @@
                     </div>
                 </div>
             </section>
-
 
             <!-- ========================================== -->
             <!-- 3. TAB KEUANGAN, PENGELUARAN & LABA RUGI   -->
@@ -568,7 +563,6 @@
                 </div>
             </section>
 
-
             <!-- ========================================== -->
             <!-- 4. TAB PATTERN HARGA SHOPEE & KALKULATOR   -->
             <!-- ========================================== -->
@@ -711,7 +705,6 @@
                 </div>
             </section>
 
-
             <!-- ========================================== -->
             <!-- 5. TAB MANAJEMEN STOK CUP POLOS & BAHAN    -->
             <!-- ========================================== -->
@@ -744,7 +737,6 @@
             </div>
         </footer>
     </div>
-
 
     <!-- ========================================== -->
     <!-- MODAL 1: INPUT / EDIT PESANAN (SALES)      -->
@@ -807,14 +799,15 @@
                     <select id="ord-direct-stock-id" onchange="onDirectStockChange()" class="w-full px-3 py-2 text-sm border border-amber-300 rounded-xl bg-white outline-none focus:ring-2 focus:ring-shopee-500"></select>
                     <p id="ord-direct-stock-info" class="text-xs text-amber-800">Pilih item stok untuk memotong stok otomatis.</p>
                 </div>
+
                 <!-- Opsi Jasa Sablon Saja (Bahan dari Pelanggan / Tanpa Potong Stok) -->
                 <div class="p-3 rounded-xl bg-slate-100 border border-slate-200">
                     <label class="flex items-start gap-2.5 cursor-pointer select-none">
-                    <input type="checkbox" id="ord-service-only" onchange="onServiceOnlyToggle()" class="mt-0.5 rounded border-slate-300 text-shopee-500 focus:ring-shopee-500">
-                    <div>
-                        <span class="block text-xs font-bold text-slate-800">Jasa Sablon Saja (Bahan dari Pelanggan)</span>
-                        <span class="block text-[11px] text-slate-500">Omzet tetap tercatat, tetapi <strong>tidak mengurangi stok gudang</strong>.</span>
-                    </div>
+                        <input type="checkbox" id="ord-service-only" onchange="onServiceOnlyToggle()" class="mt-0.5 rounded border-slate-300 text-shopee-500 focus:ring-shopee-500">
+                        <div>
+                            <span class="block text-xs font-bold text-slate-800">Jasa Sablon Saja (Bahan dari Pelanggan)</span>
+                            <span class="block text-[11px] text-slate-500">Omzet tetap tercatat, tetapi <strong>tidak mengurangi stok gudang</strong>.</span>
+                        </div>
                     </label>
                 </div>
 
@@ -875,7 +868,6 @@
         </div>
     </div>
 
-
     <!-- ========================================== -->
     <!-- MODAL 2: TAMBAH / EDIT ITEM STOK           -->
     <!-- ========================================== -->
@@ -934,7 +926,6 @@
             </form>
         </div>
     </div>
-
 
     <!-- ========================================== -->
     <!-- MODAL 3: RESTOCK CEPAT (HPP AVERAGE AUTO) -->
@@ -1001,7 +992,6 @@
         </div>
     </div>
 
-
     <!-- ========================================== -->
     <!-- UI GLOBAL & MODAL HELPERS (NON-MODULE)     -->
     <!-- ========================================== -->
@@ -1027,7 +1017,6 @@
             el.classList.remove('flex');
         };
     </script>
-
 
     <!-- ========================================== -->
     <!-- FIREBASE SDK & REAL-TIME CLOUD LOGIC       -->
@@ -1083,6 +1072,13 @@
         // =========================================================================
         // 2. HELPER UI, ESCAPE & FORMATTER
         // =========================================================================
+        function toLocalDateStr(dateObj = new Date()) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
         function escapeHtml(str) {
             return String(str ?? '')
                 .replace(/&/g, '&amp;')
@@ -1328,12 +1324,9 @@
         // 6. DASHBOARD LOGIC
         // =========================================================================
         window.renderDashboard = function() {
-            const period = document.getElementById('dashboard-period')?.value || 'all';
+            const period = document.getElementById('dashboard-period')?.value || '1m';
             const customFrom = document.getElementById('dashboard-date-from')?.value || '';
             const customTo = document.getElementById('dashboard-date-to')?.value || '';
-            const now = new Date();
-            const todayStr = now.toISOString().split('T')[0];
-            const currentMonthPrefix = todayStr.slice(0, 7);
 
             const validOrders = appState.orders.filter(o => {
                 if (o.status === 'Dibatalkan') return false;
@@ -1705,7 +1698,7 @@
             document.getElementById('modal-order-title').innerHTML = `<i data-lucide="shopping-bag" class="w-5 h-5 text-shopee-500"></i> Catat Penjualan Cup Sablon`;
             document.getElementById('btn-submit-order').textContent = 'Simpan & Potong Stok';
             document.getElementById('ord-edit-item-banner').classList.add('hidden');
-            document.getElementById('ord-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('ord-date').value = toLocalDateStr();
             document.getElementById('ord-channel').value = 'Shopee';
             document.getElementById('ord-service-only').checked = false;
 
@@ -1727,7 +1720,7 @@
 
             const isServiceOnly = Boolean(order.isServiceOnly || (!order.stockId && !order.lidId));
 
-            document.getElementById('ord-date').value = order.date || new Date().toISOString().split('T')[0];
+            document.getElementById('ord-date').value = order.date || toLocalDateStr();
             document.getElementById('ord-channel').value = order.channel || 'Offline';
             document.getElementById('ord-customer').value = order.customer || '';
             document.getElementById('ord-qty').value = order.qty || 1;
@@ -1772,7 +1765,7 @@
             if (editId) return;
 
             const channel = document.getElementById('ord-channel').value;
-            const dateVal = document.getElementById('ord-date').value || new Date().toISOString().split('T')[0];
+            const dateVal = document.getElementById('ord-date').value || toLocalDateStr();
             const year = dateVal.slice(0, 4) || new Date().getFullYear();
 
             const isNonMarketplace = isOfflineOrWhatsApp(channel);
@@ -1910,7 +1903,7 @@
             const channel = document.getElementById('ord-channel').value;
             const isNonMarketplace = isOfflineOrWhatsApp(channel);
             const qty = parseInt(document.getElementById('ord-qty').value) || 0;
-            const dateVal = document.getElementById('ord-date').value || new Date().toISOString().split('T')[0];
+            const dateVal = document.getElementById('ord-date').value || toLocalDateStr();
             const year = dateVal.slice(0, 4) || new Date().getFullYear();
             const isServiceOnly = document.getElementById('ord-service-only').checked;
 
@@ -2168,7 +2161,7 @@
                 await batch.commit();
                 showToast('Pesanan dihapus & stok gudang dikembalikan.', 'warning');
             } catch (err) {
-                showToast('Gagal menghapus pesanan: ' + err.message, 'error');
+                showToast('Gagal menghapus pesanan: " + err.message, 'error');
             }
         };
 
@@ -2278,80 +2271,72 @@
             }).join('');
             safeRefreshIcons();
         };
-            function isDateInPeriod(dateStr, period) {
-                if (!dateStr) return period === 'all';
-                const todayStr = new Date().toISOString().split('T')[0];
-                if (period === 'today') return dateStr === todayStr;
-                if (period === 'month') return dateStr.startsWith(todayStr.slice(0, 7));
-                if (period === 'year') return dateStr.startsWith(todayStr.slice(0, 4));
-                return true;
-            }
 
-            window.renderUsedStockSummary = function() {
-                const periodEl = document.getElementById('used-stock-period');
-                const totalEl = document.getElementById('used-stock-total-qty');
-                const breakdownEl = document.getElementById('used-stock-breakdown');
-                const labelEl = document.getElementById('used-stock-period-label');
-                if (!periodEl || !totalEl || !breakdownEl || !labelEl) return;
+        window.renderUsedStockSummary = function() {
+            const periodEl = document.getElementById('used-stock-period');
+            const totalEl = document.getElementById('used-stock-total-qty');
+            const breakdownEl = document.getElementById('used-stock-breakdown');
+            const labelEl = document.getElementById('used-stock-period-label');
+            if (!periodEl || !totalEl || !breakdownEl || !labelEl) return;
 
-                const period = periodEl.value;
-                const customFrom = document.getElementById('used-stock-date-from')?.value || '';
-                const customTo = document.getElementById('used-stock-date-to')?.value || '';
+            const period = periodEl.value;
+            const customFrom = document.getElementById('used-stock-date-from')?.value || '';
+            const customTo = document.getElementById('used-stock-date-to')?.value || '';
 
-                const periodNames = {
-                    today: 'Hari Ini',
-                    '1m': '1 Bulan Terakhir',
-                    '3m': '3 Bulan Terakhir',
-                    '6m': '6 Bulan Terakhir',
-                    '1y': '1 Tahun Terakhir',
-                    custom: customFrom || customTo ? `${customFrom || '...'} s/d ${customTo || '...'}` : 'Kustom Tanggal',
-                    all: 'Semua Waktu'
-                };
-                labelEl.textContent = periodNames[period] || '1 Bulan Terakhir';
-
-                const usedOrders = appState.orders.filter(o =>
-                    o.status !== 'Dibatalkan' &&
-                    !o.isServiceOnly &&
-                    isDateInCustomRange(o.date, period, customFrom, customTo)
-                );
-
-                let totalCupUsed = 0;
-                let totalLidUsed = 0;
-                const perItemMap = {};
-
-                usedOrders.forEach(o => {
-                    const qty = parseInt(o.qty) || 0;
-                    if (qty <= 0) return;
-
-                    if (o.stockId) {
-                        totalCupUsed += qty;
-                        const st = appState.stocks.find(s => s.id === o.stockId);
-                        const itemName = st ? st.name : (o.patternName || 'Item Stok');
-                        perItemMap[itemName] = (perItemMap[itemName] || 0) + qty;
-                    }
-
-                    if (o.lidId) {
-                        totalLidUsed += qty;
-                        const lid = appState.stocks.find(s => s.id === o.lidId);
-                        const lidName = lid ? lid.name : 'Lid / Tutup';
-                        perItemMap[lidName] = (perItemMap[lidName] || 0) + qty;
-                    }
-                });
-
-                totalEl.textContent = `${formatNumber(totalCupUsed)} pcs`;
-
-                const details = Object.entries(perItemMap)
-                    .map(([name, q]) => `${escapeHtml(name)}: <strong>${formatNumber(q)}</strong>`);
-
-                if (details.length === 0) {
-                    breakdownEl.textContent = 'Belum ada stok gudang yang terpakai pada periode ini.';
-                } else {
-                    breakdownEl.innerHTML =
-                        `Rincian: ${details.join(' • ')}` +
-                        (totalLidUsed > 0 ? ` (termasuk ${formatNumber(totalLidUsed)} pcs tutup/lid)` : '');
-                }
+            const periodNames = {
+                today: 'Hari Ini',
+                '1m': '1 Bulan Terakhir',
+                '3m': '3 Bulan Terakhir',
+                '6m': '6 Bulan Terakhir',
+                '1y': '1 Tahun Terakhir',
+                custom: customFrom || customTo ? `${customFrom || '...'} s/d ${customTo || '...'}` : 'Kustom Tanggal',
+                all: 'Semua Waktu'
             };
-        
+            labelEl.textContent = periodNames[period] || '1 Bulan Terakhir';
+
+            const usedOrders = appState.orders.filter(o =>
+                o.status !== 'Dibatalkan' &&
+                !o.isServiceOnly &&
+                isDateInCustomRange(o.date, period, customFrom, customTo)
+            );
+
+            let totalCupUsed = 0;
+            let totalLidUsed = 0;
+            const perItemMap = {};
+
+            usedOrders.forEach(o => {
+                const qty = parseInt(o.qty) || 0;
+                if (qty <= 0) return;
+
+                if (o.stockId) {
+                    totalCupUsed += qty;
+                    const st = appState.stocks.find(s => s.id === o.stockId);
+                    const itemName = st ? st.name : (o.patternName || 'Item Stok');
+                    perItemMap[itemName] = (perItemMap[itemName] || 0) + qty;
+                }
+
+                if (o.lidId) {
+                    totalLidUsed += qty;
+                    const lid = appState.stocks.find(s => s.id === o.lidId);
+                    const lidName = lid ? lid.name : 'Lid / Tutup';
+                    perItemMap[lidName] = (perItemMap[lidName] || 0) + qty;
+                }
+            });
+
+            totalEl.textContent = `${formatNumber(totalCupUsed)} pcs`;
+
+            const details = Object.entries(perItemMap)
+                .map(([name, q]) => `${escapeHtml(name)}: <strong>${formatNumber(q)}</strong>`);
+
+            if (details.length === 0) {
+                breakdownEl.textContent = 'Belum ada stok gudang yang terpakai pada periode ini.';
+            } else {
+                breakdownEl.innerHTML =
+                    `Rincian: ${details.join(' • ')}` +
+                    (totalLidUsed > 0 ? ` (termasuk ${formatNumber(totalLidUsed)} pcs tutup/lid)` : '');
+            }
+        };
+
         window.exportSalesCSV = function() {
             if (appState.orders.length === 0) {
                 showToast('Belum ada data penjualan untuk diexport.', 'warning');
@@ -2381,12 +2366,13 @@
             const encodedUri = encodeURI(csvContent);
             const link = document.createElement("a");
             link.setAttribute("href", encodedUri);
-            link.setAttribute("download", `Laporan_Penjualan_CupSablon_${new Date().toISOString().split('T')[0]}.csv`);
+            link.setAttribute("download", `Laporan_Penjualan_CupSablon_${toLocalDateStr()}.csv`);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             showToast('Laporan CSV/Excel berhasil diunduh!');
         };
+
         // =========================================================================
         // 9. INVENTORY MANAGEMENT & HPP AVERAGE (WEIGHTED AVERAGE)
         // =========================================================================
@@ -2450,7 +2436,7 @@
             document.getElementById('restock-id').value = item.id;
             document.getElementById('restock-item-name').textContent = item.name;
             document.getElementById('restock-current-qty').textContent = `Stok lama: ${formatNumber(item.qty)} pcs • HPP Avg lama: ${formatRupiah(item.hpp)}/pcs`;
-            document.getElementById('restock-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('restock-date').value = toLocalDateStr();
             document.getElementById('restock-add-qty').value = 1000;
             document.getElementById('restock-new-hpp').value = item.hpp;
             document.getElementById('restock-record-expense').checked = true;
@@ -2493,7 +2479,7 @@
             if (calc.addQty <= 0) return;
 
             const recordExpense = document.getElementById('restock-record-expense').checked;
-            const restockDate = document.getElementById('restock-date').value || new Date().toISOString().split('T')[0];
+            const restockDate = document.getElementById('restock-date').value || toLocalDateStr();
 
             try {
                 const batch = writeBatch(db);
@@ -2604,8 +2590,8 @@
                 customBox.classList.add('flex');
 
                 const today = new Date();
-                const todayStr = today.toISOString().split('T')[0];
-                const firstOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
+                const todayStr = toLocalDateStr(today);
+                const firstOfMonth = toLocalDateStr(new Date(today.getFullYear(), today.getMonth(), 1));
 
                 if (fromEl && !fromEl.value) fromEl.value = firstOfMonth;
                 if (toEl && !toEl.value) toEl.value = todayStr;
@@ -2615,21 +2601,21 @@
             }
 
             if (scope === 'dashboard') {
-                    renderDashboard();
-                } else if (scope === 'finance') {
-                    renderFinanceView();
-                } else if (scope === 'used-stock') {
-                    renderUsedStockSummary();
-                }
+                renderDashboard();
+            } else if (scope === 'finance') {
+                renderFinanceView();
+            } else if (scope === 'used-stock') {
+                renderUsedStockSummary();
+            }
         };
 
-                function isDateInCustomRange(dateStr, period, customFrom = '', customTo = '') {
+        function isDateInCustomRange(dateStr, period, customFrom = '', customTo = '') {
             if (period === 'all') return true;
             if (!dateStr) return false;
 
             const cleanDate = String(dateStr).slice(0, 10);
             const now = new Date();
-            const todayStr = now.toISOString().split('T')[0];
+            const todayStr = toLocalDateStr(now);
 
             if (period === 'today') {
                 return cleanDate === todayStr;
@@ -2655,14 +2641,13 @@
                 const maxDayInTargetMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
                 const safeDay = Math.min(now.getDate(), maxDayInTargetMonth);
                 const startDate = new Date(targetYear, targetMonth, safeDay);
-                const startStr = startDate.toISOString().split('T')[0];
+                const startStr = toLocalDateStr(startDate);
                 return cleanDate >= startStr && cleanDate <= todayStr;
             }
 
             return false;
         }
-        
-       
+
         function filterByFinancePeriod(dateStr, period) {
             const customFrom = document.getElementById('finance-date-from')?.value || '';
             const customTo = document.getElementById('finance-date-to')?.value || '';
@@ -2674,7 +2659,7 @@
             if (!item) return;
 
             document.getElementById('exp-edit-id').value = item.id;
-            document.getElementById('exp-date').value = item.date || new Date().toISOString().split('T')[0];
+            document.getElementById('exp-date').value = item.date || toLocalDateStr();
             document.getElementById('exp-method').value = item.method || 'Transfer Bank';
             document.getElementById('exp-category').value = item.category || 'Biaya Lain-lain';
             document.getElementById('exp-desc').value = item.description || '';
@@ -2689,7 +2674,7 @@
         window.resetExpenseForm = function() {
             document.getElementById('expense-form').reset();
             document.getElementById('exp-edit-id').value = '';
-            document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('exp-date').value = toLocalDateStr();
             document.getElementById('btn-submit-expense-text').textContent = 'Simpan Pengeluaran ke Cloud';
             document.getElementById('btn-cancel-expense').classList.add('hidden');
             safeRefreshIcons();
@@ -2703,7 +2688,7 @@
             const amount = parseFloat(document.getElementById('exp-amount').value) || 0;
             if (amount <= 0) return;
 
-            const dateVal = document.getElementById('exp-date').value || new Date().toISOString().split('T')[0];
+            const dateVal = document.getElementById('exp-date').value || toLocalDateStr();
             const categoryVal = document.getElementById('exp-category').value;
             const descVal = document.getElementById('exp-desc').value.trim();
             const methodVal = document.getElementById('exp-method').value;
@@ -2918,7 +2903,7 @@
             const encodedUri = encodeURI(csvContent);
             const link = document.createElement("a");
             link.setAttribute("href", encodedUri);
-            link.setAttribute("download", `Laporan_Keuangan_Pengeluaran_${period}_${new Date().toISOString().split('T')[0]}.csv`);
+            link.setAttribute("download", `Laporan_Keuangan_Pengeluaran_${period}_${toLocalDateStr()}.csv`);
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -2942,44 +2927,10 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             const expDateEl = document.getElementById('exp-date');
-            if (expDateEl) expDateEl.value = new Date().toISOString().split('T')[0];
+            if (expDateEl) expDateEl.value = toLocalDateStr();
             safeRefreshIcons();
             initFirebaseApp();
         });
-                function isDateInCustomRange(dateStr, period, customFrom = '', customTo = '') {
-            if (period === 'all') return true;
-            if (!dateStr) return false;
-
-            const cleanDate = String(dateStr).slice(0, 10);
-            const now = new Date();
-            const todayStr = now.toISOString().split('T')[0];
-
-            if (period === 'today') {
-                return cleanDate === todayStr;
-            }
-
-            if (period === 'prev_month') {
-                const prevMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-                const ym = `${prevMonthDate.getFullYear()}-${String(prevMonthDate.getMonth() + 1).padStart(2, '0')}`;
-                return cleanDate.startsWith(ym);
-            }
-        
-            if (period === 'custom') {
-                if (customFrom && cleanDate < customFrom) return false;
-                if (customTo && cleanDate > customTo) return false;
-                return true;
-            }
-
-            const monthsMap = { '1m': 1, '3m': 3, '6m': 6, '1y': 12 };
-            const monthsBack = monthsMap[period];
-            if (monthsBack) {
-                const startDate = new Date(now.getFullYear(), now.getMonth() - monthsBack, 1);
-                const startStr = startDate.toISOString().split('T')[0];
-                return cleanDate >= startStr && cleanDate <= todayStr;
-            }
-
-            return false;
-        }
     </script>
 </body>
 </html>
