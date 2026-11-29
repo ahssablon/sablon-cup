@@ -209,6 +209,19 @@
                             <option value="all">Semua Waktu</option>
                         </select>
 
+                        <select id="dashboard-category" onchange="renderDashboard()" class="text-sm border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 focus:ring-2 focus:ring-shopee-500 outline-none">
+                            <option value="all">Semua Kategori Bahan</option>
+                            <option value="Cup PP">Cup PP</option>
+                            <option value="Cup PET">Cup PET</option>
+                            <option value="Paper Cup">Paper Cup</option>
+                            <option value="Lid / Tutup">Lid / Tutup</option>
+                            <option value="Tinta & Bahan">Tinta & Bahan</option>
+                            <option value="Plastik PP">Plastik PP</option>
+                            <option value="Box">Box</option>
+                            <option value="Kaos">Kaos</option>
+                            <option value="Spunbond">Spunbond</option>
+                        </select>
+
                         <div id="dashboard-custom-dates" class="hidden flex-wrap items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
                             <input type="date" id="dashboard-date-from" onchange="renderDashboard()" class="bg-transparent outline-none text-slate-700">
                             <span class="text-slate-400">s/d</span>
@@ -1323,18 +1336,53 @@
         // =========================================================================
         // 6. DASHBOARD LOGIC
         // =========================================================================
+        function getOrderCategories(order) {
+            const categories = new Set();
+
+            const directStock = order.stockId ? appState.stocks.find(s => s.id === order.stockId) : null;
+            if (directStock && directStock.category) categories.add(directStock.category);
+
+            const lidStock = order.lidId ? appState.stocks.find(s => s.id === order.lidId) : null;
+            if (lidStock && lidStock.category) categories.add(lidStock.category);
+
+            if (categories.size === 0 && order.patternId) {
+                const pat = appState.patterns.find(p => p.id === order.patternId);
+                const patStock = pat?.stockId ? appState.stocks.find(s => s.id === pat.stockId) : null;
+                if (patStock && patStock.category) categories.add(patStock.category);
+            }
+
+            return categories;
+        }
+
+        function doesExpenseMatchCategory(expense, selectedCategory) {
+            if (selectedCategory === 'all') return true;
+            if (expense.stockId) {
+                const st = appState.stocks.find(s => s.id === expense.stockId);
+                if (st && st.category === selectedCategory) return true;
+                return false;
+            }
+            return false;
+        }
+
         window.renderDashboard = function() {
             const period = document.getElementById('dashboard-period')?.value || '1m';
+            const selectedCategory = document.getElementById('dashboard-category')?.value || 'all';
             const customFrom = document.getElementById('dashboard-date-from')?.value || '';
             const customTo = document.getElementById('dashboard-date-to')?.value || '';
 
             const validOrders = appState.orders.filter(o => {
                 if (o.status === 'Dibatalkan') return false;
-                return isDateInCustomRange(o.date, period, customFrom, customTo);
+                if (!isDateInCustomRange(o.date, period, customFrom, customTo)) return false;
+                if (selectedCategory !== 'all') {
+                    const cats = getOrderCategories(o);
+                    if (!cats.has(selectedCategory)) return false;
+                }
+                return true;
             });
 
             const filteredExpenses = appState.expenses.filter(e => {
-                return isDateInCustomRange(e.date, period, customFrom, customTo);
+                if (!isDateInCustomRange(e.date, period, customFrom, customTo)) return false;
+                return doesExpenseMatchCategory(e, selectedCategory);
             });
 
             let grossRevenue = 0;
@@ -1420,7 +1468,6 @@
             }
             safeRefreshIcons();
         };
-
         // =========================================================================
         // 7. PATTERN HARGA SHOPEE CALCULATOR & FIRESTORE CRUD
         // =========================================================================
