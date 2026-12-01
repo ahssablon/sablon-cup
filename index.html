@@ -2241,24 +2241,24 @@
         }
 
         window.renderSalesTable = function() {
-            const search = document.getElementById('sales-search').value.toLowerCase();
-            const channelFilter = document.getElementById('sales-filter-channel').value;
-            const statusFilter = document.getElementById('sales-filter-status').value;
+                const search = (document.getElementById('sales-search')?.value || '').toLowerCase();
+                const channelFilter = document.getElementById('sales-filter-channel')?.value || 'all';
+                const statusFilter = document.getElementById('sales-filter-status')?.value || 'all';
 
-            const period = document.getElementById('used-stock-period')?.value || 'all';
-            const customFrom = document.getElementById('used-stock-date-from')?.value || '';
-            const customTo = document.getElementById('used-stock-date-to')?.value || '';
+                const period = document.getElementById('used-stock-period')?.value || 'all';
+                const customFrom = document.getElementById('used-stock-date-from')?.value || '';
+                const customTo = document.getElementById('used-stock-date-to')?.value || '';
 
-            const filtered = appState.orders.filter(o =&gt; {
-                const matchDate = isDateInCustomRange(o.date, period, customFrom, customTo);
-                const matchSearch = (o.customer || '').toLowerCase().includes(search) ||
-                                    (o.code || '').toLowerCase().includes(search) ||
-                                    (o.patternName || '').toLowerCase().includes(search) ||
-                                    (o.notes &amp;&amp; o.notes.toLowerCase().includes(search));
-                const matchChannel = channelFilter === 'all' || o.channel === channelFilter;
-                const matchStatus = statusFilter === 'all' || o.status === statusFilter;
-                return matchDate &amp;&amp; matchSearch &amp;&amp; matchChannel &amp;&amp; matchStatus;
-            });
+                const filtered = appState.orders.filter(o => {
+                    const matchDate = isDateInCustomRange(o.date, period, customFrom, customTo);
+                    const matchSearch = (o.customer || '').toLowerCase().includes(search) ||
+                                        (o.code || '').toLowerCase().includes(search) ||
+                                        (o.patternName || '').toLowerCase().includes(search) ||
+                                        (o.notes && o.notes.toLowerCase().includes(search));
+                    const matchChannel = channelFilter === 'all' || o.channel === channelFilter;
+                    const matchStatus = statusFilter === 'all' || o.status === statusFilter;
+                    return matchDate && matchSearch && matchChannel && matchStatus;
+                });
 
             const tbody = document.getElementById('sales-table-body');
             if (filtered.length === 0) {
