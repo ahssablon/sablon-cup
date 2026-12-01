@@ -2662,11 +2662,28 @@
             }
         };
 
+        function normalizeOrderDate(dateVal) {
+                if (!dateVal) return '';
+                if (typeof dateVal === 'object' && typeof dateVal.toDate === 'function') {
+                    return toLocalDateStr(dateVal.toDate());
+                }
+                const str = String(dateVal).trim();
+                const dmyMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+                if (dmyMatch) {
+                    const d = dmyMatch[1].padStart(2, '0');
+                    const m = dmyMatch[2].padStart(2, '0');
+                    const y = dmyMatch[3];
+                    return `${y}-${m}-${d}`;
+                }
+                return str.slice(0, 10);
+            }
+        
         function isDateInCustomRange(dateStr, period, customFrom = '', customTo = '') {
             if (period === 'all') return true;
             if (!dateStr) return false;
 
-            const cleanDate = String(dateStr).slice(0, 10);
+            const cleanDate = normalizeOrderDate(dateStr);
+            if (!cleanDate) return false;
             const now = new Date();
             const todayStr = toLocalDateStr(now);
 
