@@ -377,17 +377,17 @@
                         <select id="used-stock-period" onchange="handlePeriodFilterChange('used-stock')" class="text-xs border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 outline-none focus:ring-2 focus:ring-shopee-500">
                             <option value="all" selected>Semua Waktu</option>
                             <option value="today">Hari Ini</option>
+                            <option value="1m">1 Bulan Terakhir</option>
                             <option value="3m">3 Bulan Terakhir</option>
                             <option value="6m">6 Bulan Terakhir</option>
                             <option value="1y">1 Tahun Terakhir</option>
                             <option value="custom">Kustom Tanggal</option>
-                            <option value="all">Semua Waktu</option>
                         </select>
 
                         <div id="used-stock-custom-dates" class="hidden flex-wrap items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
-                            <input type="date" id="used-stock-date-from" onchange="renderUsedStockSummary()" class="bg-transparent outline-none text-slate-700">
+                            <input type="date" id="used-stock-date-from" onchange="renderUsedStockSummary(); renderSalesTable();" class="bg-transparent outline-none text-slate-700">
                             <span class="text-slate-400">s/d</span>
-                            <input type="date" id="used-stock-date-to" onchange="renderUsedStockSummary()" class="bg-transparent outline-none text-slate-700">
+                            <input type="date" id="used-stock-date-to" onchange="renderUsedStockSummary(); renderSalesTable();" class="bg-transparent outline-none text-slate-700">
                         </div>
 
                         <div class="text-right bg-indigo-50 px-3.5 py-2 rounded-xl border border-indigo-200">
@@ -2241,24 +2241,24 @@
         }
 
         window.renderSalesTable = function() {
-                const search = (document.getElementById('sales-search')?.value || '').toLowerCase();
-                const channelFilter = document.getElementById('sales-filter-channel')?.value || 'all';
-                const statusFilter = document.getElementById('sales-filter-status')?.value || 'all';
+            const search = (document.getElementById('sales-search')?.value || '').toLowerCase();
+            const channelFilter = document.getElementById('sales-filter-channel')?.value || 'all';
+            const statusFilter = document.getElementById('sales-filter-status')?.value || 'all';
 
-                const period = document.getElementById('used-stock-period')?.value || 'all';
-                const customFrom = document.getElementById('used-stock-date-from')?.value || '';
-                const customTo = document.getElementById('used-stock-date-to')?.value || '';
+            const period = document.getElementById('used-stock-period')?.value || 'all';
+            const customFrom = document.getElementById('used-stock-date-from')?.value || '';
+            const customTo = document.getElementById('used-stock-date-to')?.value || '';
 
-                const filtered = appState.orders.filter(o => {
-                    const matchDate = isDateInCustomRange(o.date, period, customFrom, customTo);
-                    const matchSearch = (o.customer || '').toLowerCase().includes(search) ||
-                                        (o.code || '').toLowerCase().includes(search) ||
-                                        (o.patternName || '').toLowerCase().includes(search) ||
-                                        (o.notes && o.notes.toLowerCase().includes(search));
-                    const matchChannel = channelFilter === 'all' || o.channel === channelFilter;
-                    const matchStatus = statusFilter === 'all' || o.status === statusFilter;
-                    return matchDate && matchSearch && matchChannel && matchStatus;
-                });
+            const filtered = appState.orders.filter(o => {
+                const matchDate = isDateInCustomRange(o.date, period, customFrom, customTo);
+                const matchSearch = (o.customer || '').toLowerCase().includes(search) ||
+                                    (o.code || '').toLowerCase().includes(search) ||
+                                    (o.patternName || '').toLowerCase().includes(search) ||
+                                    (o.notes && o.notes.toLowerCase().includes(search));
+                const matchChannel = channelFilter === 'all' || o.channel === channelFilter;
+                const matchStatus = statusFilter === 'all' || o.status === statusFilter;
+                return matchDate && matchSearch && matchChannel && matchStatus;
+            });
 
             const tbody = document.getElementById('sales-table-body');
             if (filtered.length === 0) {
