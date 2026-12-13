@@ -2573,57 +2573,6 @@
         };
 
         window.deleteExpenseItem = async function(id) {
-            if (!currentUser) return;
-        
-            const expenseItem = appState.expenses.find(e => e.id === id);
-            if (!expenseItem) {
-                showToast('Data pengeluaran tidak ditemukan.', 'warning');
-                return;
-            }
-
-            try {
-                const batch = writeBatch(db);
-                batch.delete(getDocRef('expenses', id));
-
-                let revertedQty = 0;
-
-                if (expenseItem.source === 'restock_auto' && expenseItem.stockId) {
-                    const stockItem = appState.stocks.find(s => s.id === expenseItem.stockId);
-                    let qtyToSubtract = parseInt(expenseItem.restockQty, 10) || 0;
-
-                    // Cadangan jika data lama belum punya field restockQty: ambil dari pola "(+1.000 pcs" di description
-                    if (qtyToSubtract <= 0 && expenseItem.description) {
-                        const match = expenseItem.description.match(/\(\+([\d.,]+)\s*pcs/i);
-                        if (match && match[1]) {
-                            qtyToSubtract = parseInt(match[1].replace(/[.,]/g, ''), 10) || 0;
-                        }
-                    }
-
-                    if (stockItem && qtyToSubtract > 0) {
-                        const currentStockQty = Math.max(0, parseInt(stockItem.qty) || 0);
-                        const nextStockQty = Math.max(0, currentStockQty - qtyToSubtract);
-                        revertedQty = currentStockQty - nextStockQty;
-
-                        batch.update(getDocRef('stocks', stockItem.id), {
-                            qty: nextStockQty,
-                            updatedAt: Date.now()
-                        });
-                    }
-                }
-
-                await batch.commit();
-
-                if (revertedQty > 0) {
-                    showToast(`Pengeluaran dihapus & stok berkurang ${formatNumber(revertedQty)} pcs.`, 'warning');
-                } else {
-                    showToast('Catatan pengeluaran dihapus dari Cloud.', 'warning');
-                }
-            } catch (err) {
-                showToast('Gagal menghapus pengeluaran: ' + err.message, 'error');
-            }
-        };
-
-        window.deleteExpenseItem = async function(id) {
     if (!currentUser) return;
 
     const expenseItem = appState.expenses.find(e => e.id === id);
@@ -2639,44 +2588,55 @@
         let revertedQty = 0;
         let revertedHpp = null;
 
-        if (expenseItem.source === 'restock_auto' && expenseItem.stockId) {
-            const stockItem = appState.stocks.find(s => s.id === expenseItem.stockId);
-            let qtyToSubtract = parseInt(expenseItem.restockQty, 10) || 0;
+        let qtyToSubtract = parseInt(expenseItem.restockQty, 10) || 0;
+        if (qtyToSubtract <= 0 && expenseItem.description) {
+            const match = expenseItem.description.match(/\(\+([\d.,]+)\s*pcs/i);
+            if (match && match[1]) {
+                qtyToSubtract = parseInt(match[1].replace(/[.,]/g, ''), 10) || 0;
+            }
+        }
 
-            // Cadangan untuk data lama yang belum punya field restockQty
-            if (qtyToSubtract <= 0 && expenseItem.description) {
-                const match = expenseItem.description.match(/\(\+([\d.,]+)\s*pcs/i);
-                if (match && match[1]) {
-                    qtyToSubtract = parseInt(match[1].replace(/[.,]/g, ''), 10) || 0;
-                }
+        let stockItem = expenseItem.stockId
+            ? appState.stocks.find(s => s.id === expenseItem.stockId)
+            : null;
+
+        if (!stockItem && qtyToSubtract > 0 && expenseItem.description) {
+            const nameMatch = expenseItem.description.match(/^Restock\s+(.+?)\s+\(\+/i);
+            if (nameMatch && nameMatch[1]) {
+                const targetName = nameMatch[1].trim().toLowerCase();
+                stockItem = appState.stocks.find(s => (s.name || '').trim().toLowerCase() === targetName) || null;
+            }
+        }
+
+        const isRestockExpense =
+            expenseItem.source === 'restock_auto' ||
+            Boolean(expenseItem.stockId) ||
+            (qtyToSubtract > 0 && /^Restock\s+/i.test(expenseItem.description || ''));
+
+        if (isRestockExpense && stockItem) {
+            const stockUpdate = {
+                updatedAt: Date.now()
+            };
+
+            if (qtyToSubtract > 0) {
+                const currentStockQty = Math.max(0, parseInt(stockItem.qty) || 0);
+                const nextStockQty = Math.max(0, currentStockQty - qtyToSubtract);
+                revertedQty = currentStockQty - nextStockQty;
+                stockUpdate.qty = nextStockQty;
             }
 
-            if (stockItem) {
-                const stockUpdate = {
-                    updatedAt: Date.now()
-                };
+            if (
+                expenseItem.prevHpp !== undefined &&
+                expenseItem.prevHpp !== null &&
+                !isNaN(parseFloat(expenseItem.prevHpp))
+            ) {
+                const restoredHpp = Math.max(0, Number(parseFloat(expenseItem.prevHpp).toFixed(2)));
+                stockUpdate.hpp = restoredHpp;
+                revertedHpp = restoredHpp;
+            }
 
-                if (qtyToSubtract > 0) {
-                    const currentStockQty = Math.max(0, parseInt(stockItem.qty) || 0);
-                    const nextStockQty = Math.max(0, currentStockQty - qtyToSubtract);
-                    revertedQty = currentStockQty - nextStockQty;
-                    stockUpdate.qty = nextStockQty;
-                }
-
-                // Kembalikan HPP Average ke nilai sebelum restock jika prevHpp tersimpan
-                if (
-                    expenseItem.prevHpp !== undefined &&
-                    expenseItem.prevHpp !== null &&
-                    !isNaN(parseFloat(expenseItem.prevHpp))
-                ) {
-                    const restoredHpp = Math.max(0, Number(parseFloat(expenseItem.prevHpp).toFixed(2)));
-                    stockUpdate.hpp = restoredHpp;
-                    revertedHpp = restoredHpp;
-                }
-
-                if (Object.keys(stockUpdate).length > 1) {
-                    batch.update(getDocRef('stocks', stockItem.id), stockUpdate);
-                }
+            if (Object.keys(stockUpdate).length > 1) {
+                batch.update(getDocRef('stocks', stockItem.id), stockUpdate);
             }
         }
 
@@ -2695,6 +2655,7 @@
             showToast('Catatan pengeluaran dihapus dari Cloud.', 'warning');
         }
     } catch (err) {
+        console.error('deleteExpenseItem error:', err);
         showToast('Gagal menghapus pengeluaran: ' + err.message, 'error');
     }
 };
