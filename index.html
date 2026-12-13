@@ -2659,7 +2659,6 @@
         showToast('Gagal menghapus pengeluaran: ' + err.message, 'error');
     }
 };
-
         function renderInventoryGrid() {
             const grid = document.getElementById('inventory-grid');
             if (!grid) return;
@@ -2879,17 +2878,7 @@
             }
         };
 
-        window.deleteExpenseItem = async function(id) {
-            if (!currentUser) return;
-            try {
-                await deleteDoc(getDocRef('expenses', id));
-                showToast('Catatan pengeluaran dihapus dari Cloud.', 'warning');
-            } catch (err) {
-                showToast('Gagal menghapus pengeluaran: ' + err.message, 'error');
-            }
-        };
-
-        window.renderFinanceView = function() {
+                window.renderFinanceView = function() {
             const period = document.getElementById('finance-period').value;
 
             const validOrders = appState.orders.filter(o => o.status !== 'Dibatalkan' && filterByFinancePeriod(o.date, period));
